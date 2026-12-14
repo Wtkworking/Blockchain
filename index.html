@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Immutable Ledger — เกมโซ่ Hash</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script>
 /* ============================================================
    ขั้นตอนที่ต้องทำ: วาง firebaseConfig ของคุณตรงนี้ (ดู README)
@@ -26,67 +26,129 @@ const REHASH_SECONDS = 3;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
-  --bg:#0d1420; --panel:#16202f; --panel2:#1d2a3d; --line:#2b3b54;
-  --text:#e8eef7; --mute:#8fa1ba; --ok:#3ddc97; --bad:#ff5d6c; --warn:#ffb84d; --accent:#5aa9ff;
+  --bg:#04070d; --panel:#0b1422cc; --panel2:#0f1c2fcc; --line:#1c3a55;
+  --text:#e6f4ff; --mute:#7f9bb8; --ok:#2bff9a; --bad:#ff3b5c; --warn:#ffc233; --accent:#00e5ff; --vio:#7c5cff;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"IBM Plex Sans Thai",system-ui,"Noto Sans Thai",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%}
-#app{max-width:1180px;margin:0 auto;padding:16px 14px 80px}
-h1{font-size:1.5rem;margin:0 0 4px} h2{font-size:1.05rem;margin:0 0 10px} p{margin:0 0 10px}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font-family:"Chakra Petch",system-ui,"Noto Sans Thai",sans-serif;line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:hidden;
+  background:
+    radial-gradient(900px 500px at 85% -10%,#7c5cff2e,transparent 60%),
+    radial-gradient(700px 500px at -10% 100%,#00e5ff24,transparent 60%),
+    linear-gradient(#00e5ff0d 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,#00e5ff0d 1px,transparent 1px) 0 0/44px 44px,
+    var(--bg);
+  background-attachment:fixed}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes alarm{0%,100%{box-shadow:0 0 0 0 #ff3b5c00,inset 0 0 18px #ff3b5c33}50%{box-shadow:0 0 22px 2px #ff3b5c99,inset 0 0 26px #ff3b5c66}}
+@keyframes scan{0%{background-position:0 0}100%{background-position:200% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes glitch{0%,92%,100%{transform:none;text-shadow:0 0 14px currentColor}94%{transform:translateX(-3px);text-shadow:3px 0 #00e5ff,-3px 0 #ff3b5c}97%{transform:translateX(3px);text-shadow:-3px 0 #00e5ff,3px 0 #ff3b5c}}
+#bgchain{position:fixed;right:-34vmin;top:-34vmin;width:100vmin;height:100vmin;color:var(--accent);opacity:.13;pointer-events:none;z-index:0;animation:spin 90s linear infinite}
+#bgchain2{position:fixed;left:-30vmin;bottom:-30vmin;width:74vmin;height:74vmin;color:var(--vio);opacity:.12;pointer-events:none;z-index:0;animation:spin 70s linear infinite reverse}
+#bgchain svg,#bgchain2 svg,.ring svg{width:100%;height:100%;display:block}
+#app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:.02em} h2{font-size:1.05rem;margin:0 0 10px;letter-spacing:.04em;color:var(--accent);text-transform:uppercase}
+h2::before{content:"// ";color:var(--vio)}
+p{margin:0 0 10px}
 .mute{color:var(--mute)} .small{font-size:.85rem} .mono{font-family:var(--mono)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin-bottom:14px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 0 0 1px #00e5ff0a,0 12px 40px #0008}
+#app.enter .card,#app.enter .banner{animation:rise .45s ease both}
+.card::before,.card::after{content:"";position:absolute;width:18px;height:18px;border:2px solid var(--accent);pointer-events:none;filter:drop-shadow(0 0 6px var(--accent))}
+.card::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.card::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .narrow{max-width:520px;margin-left:auto;margin-right:auto}
-label{display:block;font-size:.85rem;color:var(--mute);margin:10px 0 4px}
-input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;font-size:1rem}
-input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+label{display:block;font-size:.8rem;color:var(--accent);margin:12px 0 4px;letter-spacing:.06em}
+input,textarea{width:100%;background:#03060bcc;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:12px;font:inherit;font-size:1rem;caret-color:var(--accent)}
+input:focus,textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 0 18px #00e5ff55}
 textarea{resize:vertical;min-height:70px}
-button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;background:var(--accent);color:#061223}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.ghost{background:transparent;color:var(--text);border:1px solid var(--line);font-weight:500}
-button.danger{background:var(--bad);color:#fff} button.warn{background:var(--warn);color:#2a1a00}
+button{font:inherit;font-weight:700;letter-spacing:.03em;border:0;padding:13px 18px;cursor:pointer;color:#02131a;background:linear-gradient(100deg,var(--accent),#6cf 55%,var(--vio));
+  clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);transition:filter .15s,transform .1s}
+button:hover:not(:disabled){filter:brightness(1.15) drop-shadow(0 0 10px #00e5ffaa)} button:active:not(:disabled){transform:translateY(1px) scale(.99)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{clip-path:none;background:#00e5ff10;color:var(--text);border:1px solid var(--line);border-radius:4px;font-weight:500;padding:10px 14px}
+button.ghost:hover:not(:disabled){border-color:var(--accent);filter:none;box-shadow:0 0 14px #00e5ff44}
+button.danger{background:linear-gradient(100deg,#ff3b5c,#ff2e97);color:#fff} button.danger:hover:not(:disabled){filter:brightness(1.1) drop-shadow(0 0 12px #ff3b5ccc)}
+button.warn{background:linear-gradient(100deg,#ffc233,#ff8a1f);color:#2a1a00}
 button.block{display:block;width:100%;margin-top:10px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.hash{font-family:var(--mono);font-weight:700;letter-spacing:.08em;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px;display:inline-block}
-.hash.big{font-size:1.6rem;padding:6px 12px}
-.banner{border-radius:14px;padding:14px 16px;margin-bottom:14px;font-weight:500}
-.banner.ok{background:#12382b;border:1px solid var(--ok)}
-.banner.bad{background:#40161c;border:1px solid var(--bad)}
-.banner.info{background:var(--panel2);border:1px solid var(--line)}
-.banner.local{background:#3a2c10;border:1px solid var(--warn);font-size:.85rem}
-.banner b.big{font-size:1.25rem;display:block}
-.link-box{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
-.link-box.me{border-color:var(--accent)}
-.chainlink{text-align:center;font-size:1.3rem;margin:4px 0;color:var(--mute)}
+.hash{font-family:var(--mono);font-weight:700;letter-spacing:.12em;color:var(--accent);background:#00e5ff12;border:1px solid #00e5ff55;border-radius:3px;padding:2px 8px;display:inline-block;text-shadow:0 0 10px #00e5ffaa}
+.hash.big{font-size:1.7rem;padding:6px 14px;box-shadow:inset 0 0 16px #00e5ff22}
+.banner{position:relative;border-radius:6px;padding:14px 16px;margin-bottom:14px;font-weight:500;backdrop-filter:blur(8px)}
+.banner.ok{background:#06281ccc;border:1px solid var(--ok);box-shadow:0 0 28px #2bff9a44}
+.banner.bad{background:#2c0a13cc;border:1px solid var(--bad);animation:alarm 1.4s infinite}
+.banner.info{background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--accent)}
+.banner.local{background:#2b210acc;border:1px dashed var(--warn);font-size:.85rem}
+.banner b.big{font-size:1.4rem;display:block;animation:glitch 3s infinite}
+.banner.ok b.big{color:var(--ok)} .banner.bad b.big{color:var(--bad)}
+.hero{position:relative;width:190px;height:190px;margin:4px auto 14px}
+.ring{position:absolute;inset:0;color:var(--accent);animation:spin 16s linear infinite;filter:drop-shadow(0 0 8px currentColor)}
+.ring.r2{inset:36px;color:var(--vio);animation:spin 11s linear infinite reverse}
+.core{position:absolute;inset:66px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:1.7rem;color:#02131a;background:linear-gradient(135deg,var(--accent),var(--vio));clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);animation:pulse 2.4s ease-in-out infinite}
+.logo{display:inline-block;position:relative;width:1.5em;height:1.5em;vertical-align:-.35em;margin-right:.25em}
+.logo .ring{animation-duration:8s}
+.title{background:linear-gradient(90deg,#fff,var(--accent) 60%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.08em}
+.center{text-align:center}
+.link-box{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:12px}
+.link-box.me{border-color:var(--accent);box-shadow:0 0 22px #00e5ff26,inset 0 0 22px #00e5ff0d}
+.chainlink{height:46px;display:grid;place-items:center;color:var(--accent)}
+.chainlink svg{height:46px;filter:drop-shadow(0 0 6px currentColor)}
+.chainlink svg *{animation:pulse 1.5s ease-in-out infinite} .chainlink svg :nth-child(2){animation-delay:.25s} .chainlink svg :nth-child(3){animation-delay:.5s}
 .kv{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
-.data{background:var(--bg);border-radius:8px;padding:8px 10px;margin-top:6px;word-break:break-word}
-.tag{font-size:.75rem;border-radius:99px;padding:2px 9px;background:var(--panel2);border:1px solid var(--line);color:var(--mute)}
-.tag.bad{background:#40161c;border-color:var(--bad);color:#ffc4ca} .tag.warn{background:#3a2c10;border-color:var(--warn);color:#ffdca3} .tag.ok{background:#12382b;border-color:var(--ok);color:#b6f5da}
-details summary{cursor:pointer;font-weight:700}
-.list .item{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-.list .item.broken{background:#40161c55} .list .item.tampered{background:#3a2c1055}
+.data{background:#03060bcc;border-left:2px solid var(--vio);border-radius:3px;padding:8px 10px;margin-top:6px;word-break:break-word}
+.tag{font-size:.72rem;border-radius:3px;padding:2px 8px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);letter-spacing:.04em}
+.tag.bad{background:#2c0a13;border-color:var(--bad);color:#ffc4ca} .tag.warn{background:#2b210a;border-color:var(--warn);color:#ffdca3} .tag.ok{background:#06281c;border-color:var(--ok);color:#b6f5da}
+details summary{cursor:pointer;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.list .item{border-top:1px solid var(--line);padding:10px 6px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.list .item.broken{background:#ff3b5c22;box-shadow:inset 3px 0 var(--bad)} .list .item.tampered{background:#ffc23318;box-shadow:inset 3px 0 var(--warn)}
 .list button{padding:7px 10px;font-size:.8rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.blk{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:9px 10px;cursor:pointer;text-align:left;color:var(--text);font-weight:400;min-width:0}
-.blk .t{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mute)}
-.blk .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0;font-size:.9rem}
-.blk .h{font-family:var(--mono);font-size:.78rem;display:flex;justify-content:space-between}
-.blk.sel{outline:3px solid var(--accent)}
-.blk.broken{border-color:var(--bad);background:#40161c} .blk.tampered{border-color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 18px}
+.blk{position:relative;clip-path:none;background:linear-gradient(160deg,#10223a,#0a1424);border:1px solid #1f4a6b;border-radius:4px;padding:9px 10px;cursor:pointer;text-align:left;color:var(--text);font-weight:400;min-width:0;letter-spacing:0;transition:transform .15s,box-shadow .15s}
+.blk:hover:not(:disabled){transform:translateY(-3px);filter:none;box-shadow:0 8px 22px #00e5ff33}
+.blk::before{content:"";position:absolute;left:-19px;top:50%;width:18px;height:8px;margin-top:-4px;border:2px solid var(--accent);border-radius:6px;box-shadow:0 0 8px var(--accent);background:var(--bg)}
+.blk:first-child::before{display:none}
+.blk .t{display:flex;justify-content:space-between;font-size:.78rem;color:var(--accent);font-family:var(--mono)}
+.blk .t span:last-child{color:var(--mute);font-family:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+.blk .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:3px 0;font-size:.92rem}
+.blk .h{font-family:var(--mono);font-size:.76rem;display:flex;justify-content:space-between}
+.blk.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 0 24px #00e5ff77}
+.blk.tampered{border-color:var(--warn);box-shadow:0 0 16px #ffc23355}
+.blk.broken{border-color:var(--bad);background:linear-gradient(160deg,#3a0d18,#1c070d);animation:alarm 1.2s infinite}
+.blk.broken::before{border-color:var(--bad);border-style:dashed;box-shadow:0 0 10px var(--bad);width:8px;left:-14px;transform:rotate(35deg)}
 .blk .h .x{color:var(--bad)} .blk .h .v{color:var(--ok)}
 .host{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
 @media(max-width:900px){.host{grid-template-columns:1fr}}
-.joinbox{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-#qr{background:#fff;padding:8px;border-radius:10px;line-height:0}#qr:empty{display:none}
-.code{font-family:var(--mono);font-size:2.6rem;font-weight:700;letter-spacing:.15em;color:var(--accent)}
-.stat{display:flex;gap:18px;flex-wrap:wrap}.stat div b{font-size:1.5rem;display:block;font-family:var(--mono)}
-.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--warn);width:0}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:99px;display:none;z-index:9;max-width:92vw;text-align:center}
-ol.lesson{margin:0;padding-left:20px} ol.lesson li{margin-bottom:6px}
+.joinbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+#qr{background:#fff;padding:8px;border-radius:4px;line-height:0;box-shadow:0 0 24px #00e5ff66}#qr:empty{display:none}
+.code{font-family:var(--mono);font-size:3rem;font-weight:700;letter-spacing:.18em;color:var(--accent);text-shadow:0 0 22px #00e5ffaa;line-height:1.15}
+.stat{display:flex;gap:10px;flex-wrap:wrap}.stat div{background:#00e5ff0d;border:1px solid var(--line);border-radius:4px;padding:8px 14px;min-width:84px;text-align:center}.stat div b{font-size:1.5rem;display:block;font-family:var(--mono);text-shadow:0 0 12px currentColor}
+.bar{height:8px;background:#03060b;border:1px solid var(--line);border-radius:2px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--warn) 0 10px,#ff8a1f 10px 20px);background-size:200% 100%;animation:scan 1s linear infinite}
+.strip{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:6px}
+.sq{position:relative;width:36px;height:36px;display:grid;place-items:center;font-family:var(--mono);font-size:.78rem;font-weight:700;color:var(--accent);background:#00e5ff10;border:1px solid #00e5ff77;border-radius:4px}
+.sq::before{content:"";position:absolute;left:-12px;top:50%;width:11px;height:3px;margin-top:-1.5px;background:var(--accent);box-shadow:0 0 6px var(--accent)}
+.sq:first-child::before{display:none}
+.sq.t{color:var(--warn);border-color:var(--warn);background:#ffc23318}
+.sq.b{color:#fff;border-color:var(--bad);background:#ff3b5c44;animation:alarm 1.2s infinite}
+.sq.b::before{background:none;box-shadow:none;border-top:3px dotted var(--bad);width:9px}
+.sq.me{outline:2px solid #fff;outline-offset:2px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.tl .ev{border-left:2px solid var(--vio);padding:2px 0 2px 12px;margin:0 0 14px 4px}
+.tl .ev.edit{border-color:var(--warn)} .tl .ev.alert{border-color:var(--ok)} .tl .ev.rehash{border-color:var(--bad)}
+.tl .step{margin-bottom:8px} .tl .step.new{animation:rise .5s ease both}
+.tl .step .n{font-family:var(--mono);color:var(--accent);margin-right:6px}
+.tl del{color:var(--mute)} .tl ins{color:var(--warn);text-decoration:none;font-weight:700}
+.tl .wait{color:var(--mute);font-size:.85rem;animation:pulse 1.2s infinite}
+.me-status{font-size:1.1rem;font-weight:700}
+hr{border:0;border-top:1px dashed var(--line)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#020a12ee;border:1px solid var(--accent);box-shadow:0 0 22px #00e5ff66;color:#fff;padding:10px 18px;border-radius:4px;display:none;z-index:9;max-width:92vw;text-align:center}
+ol.lesson{margin:0;padding-left:20px} ol.lesson li{margin-bottom:6px} ol.lesson li::marker{color:var(--accent);font-family:var(--mono)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div id="bgchain"></div><div id="bgchain2"></div>
 <div id="app"></div>
 <div id="toast"></div>
 <script>
@@ -105,6 +167,19 @@ function H(idx, data, prev) {           // hash สั้น 6 หลัก: เ
 const rnd = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => (b % 36).toString(36)).join("");
 let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", 3200); }
 const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }, del(k) { try { localStorage.removeItem(k); } catch {} } };
+
+/* ---------- โซ่หมุน (SVG) ---------- */
+function chainRing(n, R) {
+  let s = '<svg viewBox="-100 -100 200 200" aria-hidden="true">';
+  for (let i = 0; i < n; i++) { const t = `rotate(${i * 360 / n}) translate(0,${-R})`;
+    s += i % 2 ? `<rect x="-8" y="-2" width="16" height="4" rx="2" fill="currentColor" transform="${t}"/>`
+               : `<rect x="-11.5" y="-6.5" width="23" height="13" rx="6.5" fill="none" stroke="currentColor" stroke-width="3.2" transform="${t}"/>`; }
+  return s + "</svg>";
+}
+const HERO = `<div class="hero"><div class="ring">${chainRing(24, 88)}</div><div class="ring r2">${chainRing(14, 84)}</div><div class="core">#</div></div>`;
+const LOGO = `<span class="logo"><span class="ring">${chainRing(10, 78)}</span></span>`;
+const VLINK = `<svg viewBox="0 0 20 46" aria-hidden="true"><rect x="4" y="1" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="8.6" y="14" width="2.8" height="18" rx="1.4" fill="currentColor"/><rect x="4" y="27" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
+$("#bgchain").innerHTML = chainRing(40, 92); $("#bgchain2").innerHTML = chainRing(32, 92);
 
 /* ---------- store: Firebase หรือ โหมดทดลอง (localStorage) ---------- */
 const LOCAL = !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL || typeof firebase === "undefined";
@@ -143,13 +218,48 @@ const blk = i => S?.blocks?.["b" + i] || null;
 const prevHashOf = i => i === 1 ? GENESIS : (blk(i - 1)?.hash ?? null);
 const isBroken = i => { const b = blk(i), p = prevHashOf(i); return !!b && p !== null && b.prev !== p; };
 const isTampered = i => { const b = blk(i); return !!b && b.data !== b.orig; };
+const MODE = () => S?.meta?.mode === "hunt" ? "hunt" : "learn";
+const STEP_MS = 2400, seen = {}; let booted = false, tlTimer = null;
+const hs = v => `<span class="hash">${esc(v)}</span>`;
+const who = i => `#${i}${blk(i) ? " (" + esc(blk(i).name) + ")" : ""}`;
+function evSteps(e) {
+  const n = S.tip?.n || 0;
+  if (e.k === "edit") return [
+    `🕵️ Hacker แอบแก้ข้อความในบล็อก ${who(e.i)}<div class="data"><del>${esc(e.from)}</del> → <ins>${esc(e.to)}</ins></div>`,
+    `Hash คำนวณจากข้อความ เมื่อข้อความเปลี่ยน Hash ของบล็อก #${e.i} จึงเปลี่ยนตาม<br>${hs(e.h0)} → ${hs(e.h1)}`,
+    `แต่บล็อก ${who(e.i + 1)} จด Prev Hash ไว้เป็น ${hs(e.h0)} ซึ่งไม่ตรงกับ ${hs(e.h1)} แล้ว<br><b style="color:var(--bad)">💥 โซ่ขาดระหว่าง #${e.i} กับ #${e.i + 1}</b>`,
+    `ทุก node ตรวจพบได้ทันที แค่เทียบรหัส 2 ตัวว่าตรงกันไหม ไม่ต้องอ่านข้อความเลย`];
+  if (e.k === "rehash") return [
+    `⛏ Hacker ใช้เวลาคำนวณใหม่ แก้ Prev Hash ของบล็อก ${who(e.i)} ให้ตรงกับบล็อกก่อนหน้า<br>${hs(e.p0)} → ${hs(e.p1)}`,
+    `แต่ Prev Hash ก็เป็นส่วนหนึ่งของสูตร Hash ดังนั้น Hash ของบล็อก #${e.i} จึงเปลี่ยนไปด้วย<br>${hs(e.h0)} → ${hs(e.h1)}`,
+    e.tail ? `Hacker ไล่แก้มาถึงบล็อกสุดท้าย รหัสกลับมาต่อกันครบ — แต่ node ทุกเครื่องที่เก็บสำเนาเดิมไว้ยังรู้ว่าข้อมูลถูกแก้`
+           : `<b style="color:var(--bad)">รอยขาดเลื่อนไปที่บล็อก ${who(e.i + 1)}</b> — Hacker ต้องทำซ้ำแบบนี้อีก ${Math.max(0, n - e.i)} บล็อกจนถึงปลายโซ่`];
+  return [`📣 Node ${who(e.i)} แจ้งเครือข่าย: ${e.kind === "data" ? "ข้อความของฉันไม่ตรงกับสำเนาที่เก็บไว้!" : "Prev Hash ของฉันไม่ตรงกับบล็อกก่อนหน้า!"}`];
+}
+function renderLog() {
+  const keys = Object.keys(S.log || {}).sort(); if (!keys.length) return "";
+  const now = Date.now(); let pending = false, out = "";
+  for (const k of keys.reverse()) {
+    const e = S.log[k]; seen[k] ??= booted ? now : 0;
+    const steps = evSteps(e), shown = Math.min(steps.length, 1 + Math.floor((now - seen[k]) / STEP_MS));
+    if (shown < steps.length) pending = true;
+    out += `<div class="ev ${esc(e.k)}">` + steps.slice(0, shown).map((t, j) => `<div class="step ${now - (seen[k] + j * STEP_MS) < 700 ? "new" : ""}">${steps.length > 1 ? `<span class="n">${j + 1}</span>` : ""}${t}</div>`).join("")
+      + (shown < steps.length ? `<div class="wait">กำลังเกิดอะไรต่อ…</div>` : "") + `</div>`;
+  }
+  clearTimeout(tlTimer); if (pending) tlTimer = setTimeout(() => HOSTKEY ? host() : student(), STEP_MS / 2);
+  return `<div class="tl">${out}</div>`;
+}
+function strip(myIdx) {
+  return `<div class="strip">` + blocksArr().map((b, k) => { const i = k + 1; return `<div class="sq ${isBroken(i) ? "b" : isTampered(i) ? "t" : ""} ${i === myIdx ? "me" : ""}" title="${b ? esc(b.name) : ""}">${i}</div>`; }).join("") + `</div>
+  <div class="legend small"><span class="tag ok">ปกติ</span><span class="tag warn">ข้อความถูกแก้</span><span class="tag bad">Prev Hash ไม่ตรง (โซ่ขาด)</span>${myIdx ? '<span class="tag">กรอบขาว = ฉัน</span>' : ""}</div>`;
+}
 const localBanner = () => LOCAL ? `<div class="banner local">⚠️ <b>โหมดทดลอง</b> — ยังไม่ได้ใส่ค่า Firebase ข้อมูลอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น (เปิดหลายแท็บเพื่อลองเล่นได้) ดูวิธีตั้งค่าใน README ก่อนใช้กับนักเรียนจริง</div>` : "";
-const mount = (key, html) => { if (view !== key) { view = key; app.innerHTML = html; return true; } return false; };
+const mount = (key, html) => { if (view !== key) { view = key; app.innerHTML = html; app.classList.add("enter"); setTimeout(() => app.classList.remove("enter"), 700); return true; } return false; };
 
 /* ---------- landing ---------- */
 function landing() {
   mount("landing", `${localBanner()}
-  <div class="card narrow"><h1>⛓ Immutable Ledger</h1><p class="mute">เกมโซ่ Hash — ทุกคนคือ 1 node ช่วยกันจับ Hacker</p>
+  <div class="card narrow"><div class="center">${HERO}<h1 class="title">Immutable Ledger</h1><p class="mute">เกมโซ่ Hash — ทุกคนคือ 1 node ช่วยกันจับ Hacker</p></div>
     <label>รหัสห้อง (ครูจะบอก)</label><input id="code" inputmode="numeric" maxlength="6" placeholder="เช่น 4821">
     <button class="block" id="go">เข้าห้อง</button></div>
   <div class="card narrow"><h2>สำหรับครู</h2><p class="mute small">สร้างห้องใหม่ แล้วเปิดหน้าจอ Hacker</p><button class="ghost block" id="mk">สร้างห้องใหม่</button></div>`);
@@ -179,7 +289,7 @@ function student() {
 function studentJoin() {
   const n = (S.tip?.n || 0) + 1, prev = S.tip?.hash || GENESIS;
   if (mount("join", `${localBanner()}
-    <div class="card narrow"><h1>⛓ ห้อง ${esc(ROOM)}</h1><p class="mute">เขียนข้อความของคุณลงบล็อก แล้วเชื่อมเข้ากับโซ่</p>
+    <div class="card narrow"><h1>${LOGO}ห้อง <span class="mono" style="color:var(--accent)">${esc(ROOM)}</span></h1><p class="mute">เขียนข้อความของคุณลงบล็อก แล้วเชื่อมเข้ากับโซ่</p>
       <label>ชื่อ / ชื่อเล่น</label><input id="nm" maxlength="20" autocomplete="off">
       <label>ข้อความ (Data) — เช่น "เอ โอนให้ บี 50 บาท"</label><textarea id="dt" maxlength="60"></textarea>
       <div class="link-box" style="margin-top:12px">
@@ -222,32 +332,51 @@ function studentNode() {
   view = "node";
   const i = me.idx, b = blk(i), pb = i > 1 ? blk(i - 1) : null, done = !!S.meta.result, n = S.tip?.n || 0;
   if (!b) { app.innerHTML = `<div class="card narrow"><p>กำลังเชื่อมบล็อก…</p></div>`; return; }
-  const curPrev = prevHashOf(i);
+  const learn = MODE() === "learn", show = learn || done, attack = !!S.meta.attackAt;
+  const curPrev = prevHashOf(i), myBroken = isBroken(i), myTamper = b.data !== me.data;
   const rows = blocksArr().map((x, k) => { const j = k + 1; if (!x) return "";
-    const cls = done ? (isBroken(j) ? "broken" : isTampered(j) ? "tampered" : "") : "";
-    return `<div class="item ${cls}"><div><b>#${j}</b> ${esc(x.name)}${j === i ? ' <span class="tag ok">ฉัน</span>' : ""}${done && isTampered(j) ? ' <span class="tag warn">ข้อความถูกแก้</span>' : ""}${done && isBroken(j) ? ' <span class="tag bad">โซ่ขาด</span>' : ""}
+    const cls = show ? (isBroken(j) ? "broken" : isTampered(j) ? "tampered" : "") : "";
+    return `<div class="item ${cls}"><div><b>#${j}</b> ${esc(x.name)}${j === i ? ' <span class="tag ok">ฉัน</span>' : ""}${show && isTampered(j) ? ' <span class="tag warn">ข้อความถูกแก้</span>' : ""}${show && isBroken(j) ? ' <span class="tag bad">โซ่ขาด</span>' : ""}
       <div class="small">${esc(x.data)}</div><div class="small mono mute">prev ${esc(x.prev)} → hash ${esc(x.hash)}</div></div>
-      ${done ? "" : `<button class="ghost" data-rep="${j}">รายงาน</button>`}</div>`; }).join("");
+      ${done || learn ? "" : `<button class="ghost" data-rep="${j}">รายงาน</button>`}</div>`; }).join("");
+  let status = "";
+  if (learn && !done) {
+    const aKey = i + "|" + curPrev + "|" + b.data, can = alerted !== aKey;
+    if (myBroken) status = `<div class="banner bad"><div class="me-status">💥 ลิงก์ของคุณขาด!</div>Prev Hash ที่บล็อกคุณจดไว้ ${hs(b.prev)} ไม่ตรงกับ Hash ของบล็อก #${i - 1} ตอนนี้ ${hs(curPrev)}<br><span class="small">แปลว่ามีคนแก้ข้อมูลในบล็อกก่อนหน้าคุณ</span>
+      ${can ? `<button class="block" data-alert="link">📣 แจ้งเตือนเครือข่าย</button>` : `<p class="small" style="margin:8px 0 0">✅ คุณแจ้งเครือข่ายแล้ว</p>`}</div>`;
+    else if (myTamper) status = `<div class="banner bad"><div class="me-status">✏️ ข้อความในบล็อกของคุณถูกแก้!</div>ข้อความในบัญชีกลางไม่ตรงกับสำเนาที่ node ของคุณเก็บไว้
+      ${can ? `<button class="block" data-alert="data">📣 แจ้งเตือนเครือข่าย</button>` : `<p class="small" style="margin:8px 0 0">✅ คุณแจ้งเครือข่ายแล้ว</p>`}</div>`;
+    else if (attack) status = `<div class="banner ok"><div class="me-status">🛡 บล็อกของคุณยังปกติ</div><span class="small">รหัส 2 ช่องของคุณยังตรงกัน — ดูด้านล่างว่าเกิดอะไรขึ้นกับโซ่</span></div>`;
+  }
+  const log = show ? renderLog() : "";
   app.innerHTML = `${localBanner()}${resultBanner()}
-  ${done ? "" : `<div class="banner info">🛰 <b>Node #${i} — ${esc(b.name)}</b> · ห้อง ${esc(ROOM)} · โซ่ยาว ${n} บล็อก<br><span class="small">Hacker อาจแอบแก้ข้อมูลเมื่อไหร่ก็ได้ — คอยเทียบรหัส 2 ช่องด้านล่างว่ายังตรงกันไหม</span></div>`}
+  ${done ? "" : `<div class="banner info">${LOGO}<b>Node #${i} — ${esc(b.name)}</b> · ห้อง ${esc(ROOM)} · โซ่ยาว ${n} บล็อก<br><span class="small">${learn ? (attack ? "🚨 Hacker กำลังเจาะระบบ — ค่อย ๆ ดูทีละขั้นว่าเกิดอะไรขึ้น" : "ตอนนี้โซ่ยังสมบูรณ์ รอดูว่าจะเกิดอะไรขึ้นเมื่อ Hacker ลงมือ") : "Hacker อาจแอบแก้ข้อมูลเมื่อไหร่ก็ได้ — คอยเทียบรหัส 2 ช่องด้านล่างว่ายังตรงกันไหม"}</span></div>`}
+  ${status}
+  ${show ? `<div class="card"><h2>สถานะโซ่ทั้งเครือข่าย</h2>${strip(i)}</div>` : ""}
+  ${log ? `<div class="card"><h2>เกิดอะไรขึ้นบ้าง</h2><p class="mute small">เหตุการณ์ล่าสุดอยู่บนสุด</p>${log}</div>` : ""}
   <div class="card"><h2>ตรวจลิงก์ของฉัน</h2>
     <div class="link-box">${i === 1 ? `<b>Genesis</b> <span class="mute small">— คุณเป็นบล็อกแรก ไม่มีคนก่อนหน้า</span>` : `<span class="mute small">บล็อกก่อนหน้า</span> <b>#${i - 1} ${esc(pb?.name || "…")}</b><div class="data">${esc(pb?.data || "")}</div>`}
       <div class="kv"><span class="mute small">Hash ของบล็อกนี้ (ตอนนี้)</span><span class="hash big">${esc(curPrev ?? "…")}</span></div></div>
-    <div class="chainlink">⛓</div>
+    <div class="chainlink" ${show && myBroken ? 'style="color:var(--bad)"' : ""}>${show && myBroken ? "✂️ ไม่ตรงกัน" : VLINK}</div>
     <div class="link-box me"><span class="mute small">บล็อกของฉัน</span> <b>#${i} ${esc(b.name)}</b>
       <div class="kv"><span class="mute small">Prev Hash ที่บล็อกฉันจดไว้</span><span class="hash big">${esc(b.prev)}</span></div>
       <div class="data"><span class="mute small">ข้อความในบัญชีกลาง:</span><br>${esc(b.data)}</div>
       <div class="data"><span class="mute small">สำเนาที่ node ของฉันเก็บไว้:</span><br>${esc(me.data)}</div>
       <div class="kv"><span class="mute small">Hash ของฉัน</span><span class="hash">${esc(b.hash)}</span></div></div>
-    ${done ? "" : `<button class="danger block" data-rep="${i}">🚨 Hash 2 ช่องไม่ตรงกัน — โซ่ขาด!</button>
+    ${done || learn ? "" : `<button class="danger block" data-rep="${i}">🚨 Hash 2 ช่องไม่ตรงกัน — โซ่ขาด!</button>
     <button class="warn block" data-repdata="${i}">🚨 ข้อความของฉันถูกแก้!</button>`}
   </div>
   <div class="card"><details ${done ? "open" : ""}><summary>ดูโซ่ทั้งหมด (${n} บล็อก)</summary>
-    <p class="mute small" style="margin-top:8px">${done ? "แถบสีแดง = Prev Hash ไม่ตรงกับ Hash ของบล็อกก่อนหน้า" : "ถ้าเห็นบล็อกไหนที่ prev ไม่ตรงกับ hash ของบล็อกก่อนหน้า กดรายงานได้เลย"}</p>
+    <p class="mute small" style="margin-top:8px">${show ? "แถบสีแดง = Prev Hash ไม่ตรงกับ Hash ของบล็อกก่อนหน้า" : "ถ้าเห็นบล็อกไหนที่ prev ไม่ตรงกับ hash ของบล็อกก่อนหน้า กดรายงานได้เลย"}</p>
     <div class="list">${rows}</div></details></div>`;
   app.querySelectorAll("[data-rep]").forEach(el => el.onclick = () => report(+el.dataset.rep, "link"));
   app.querySelectorAll("[data-repdata]").forEach(el => el.onclick = () => report(+el.dataset.repdata, "data"));
+  app.querySelectorAll("[data-alert]").forEach(el => el.onclick = () => {
+    alerted = i + "|" + curPrev + "|" + b.data;
+    store.update({ ["log/e" + Date.now() + rnd(3)]: { k: "alert", i, kind: el.dataset.alert, at: Date.now() } });
+  });
 }
+let alerted = "";
 async function report(j, kind) {
   if (S.meta.result) return;
   if (Date.now() < lockUntil) return toast("รายงานผิดไปเมื่อกี้ รออีก " + Math.ceil((lockUntil - Date.now()) / 1000) + " วินาที");
@@ -264,14 +393,14 @@ function host() {
   const joinUrl = location.origin + location.pathname + "?room=" + ROOM;
   if (mount("host", `${localBanner()}<div id="res"></div>
     <div class="card"><div class="joinbox"><div id="qr"></div><div style="flex:1;min-width:220px">
-      <div class="mute small">ให้นักเรียนสแกน QR หรือเปิดลิงก์นี้ แล้วใส่รหัสห้อง</div>
+      <div class="title" style="font-weight:700">${LOGO}Immutable Ledger</div><div class="mute small">ให้นักเรียนสแกน QR หรือเปิดลิงก์นี้ แล้วใส่รหัสห้อง</div>
       <div class="code">${esc(ROOM)}</div><div class="mono small" style="word-break:break-all">${esc(joinUrl)}</div>
       <p class="mute small" style="margin-top:6px">หน้าจอนี้คือหน้า Hacker ของครู — เก็บลิงก์ในแถบที่อยู่ไว้ถ้าต้องเปิดใหม่</p></div>
       <div class="stat" id="stat"></div></div></div>
     <div class="host"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">โซ่ของห้อง</h2>
-        <div class="row"><button class="ghost" id="lock"></button><button class="ghost" id="reset">🔧 ซ่อมโซ่ / รอบใหม่</button><button class="ghost" id="clear">🗑 ล้างห้อง</button></div></div>
+        <div class="row"><button class="ghost" id="mode"></button><button class="ghost" id="lock"></button><button class="ghost" id="reset">🔧 ซ่อมโซ่ / รอบใหม่</button><button class="ghost" id="clear">🗑 ล้างห้อง</button></div></div>
         <p class="mute small">คลิกบล็อกเพื่อเจาะระบบ · ขอบเหลือง = ข้อความถูกแก้ · พื้นแดง = Prev Hash ไม่ตรง (โซ่ขาด)</p>
-        <div class="grid" id="grid"></div></div>
+        <div class="grid" id="grid"></div><div id="tlbox"></div></div>
       <div><div class="card" id="panel"></div>
       <div class="card"><h2>สรุปบทเรียน</h2><ol class="lesson small">
         <li>Hash คำนวณจาก <b>ข้อความ + Prev Hash</b> — ข้อความเปลี่ยน รหัสเปลี่ยน</li>
@@ -280,6 +409,7 @@ function host() {
         <li>ยิ่งมีบล็อกต่อท้ายมาก ข้อมูลเก่ายิ่งแก้ยาก</li></ol></div></div></div>`)) {
     if (typeof QRCode !== "undefined") new QRCode($("#qr"), { text: joinUrl, width: 132, height: 132 });
     $("#lock").onclick = () => store.update({ "meta/locked": !S.meta.locked });
+    $("#mode").onclick = () => store.update({ "meta/mode": MODE() === "learn" ? "hunt" : "learn" });
     let armed = null;
     const arm = (btn, fn) => () => { if (armed === btn) { armed = null; fn(); } else { armed = btn; toast("กดอีกครั้งเพื่อยืนยัน"); setTimeout(() => { if (armed === btn) armed = null; }, 3000); } };
     $("#reset").onclick = arm("r", resetRound); $("#clear").onclick = arm("c", clearRoom);
@@ -291,6 +421,8 @@ function host() {
   if (!S.meta.result && tampered.length && !broken.length && !working)
     store.tx("meta/result", cur => cur ? undefined : { type: "hacker", at: Date.now() });
   $("#res").innerHTML = resultBanner();
+  $("#mode").textContent = MODE() === "learn" ? "🎓 โหมดเรียนรู้ (นักเรียนเห็นทุกขั้น)" : "🎯 โหมดแข่งจับ Hacker (ซ่อน)";
+  const lg = renderLog(); $("#tlbox").innerHTML = lg ? `<hr style="margin:16px 0"><h2>เกิดอะไรขึ้นบ้าง</h2>${lg}` : "";
   $("#lock").textContent = S.meta.locked ? "🔓 เปิดรับบล็อกใหม่" : "🔒 ปิดรับบล็อกใหม่";
   $("#stat").innerHTML = `<div><b>${n}</b><span class="mute small">node</span></div><div><b style="color:${broken.length ? "var(--bad)" : "var(--ok)"}">${broken.length ? "ขาด" : "ปกติ"}</b><span class="mute small">สถานะโซ่</span></div><div><b>${tampered.length}</b><span class="mute small">บล็อกถูกแก้</span></div>`;
   $("#grid").innerHTML = n ? arr.map((b, k) => { const i = k + 1; if (!b) return `<div class="blk mute">#${i} …</div>`;
@@ -322,7 +454,8 @@ function renderPanel(n) {
   const upd = () => $("#hk-h").textContent = H(sel, ta.value.trim(), b.prev); upd(); ta.oninput = upd;
   $("#hk-go").onclick = () => {
     const v = ta.value.trim(); if (!v || v === b.data) return toast("พิมพ์ข้อความใหม่ที่ต่างจากเดิมก่อน");
-    store.update({ ["blocks/b" + sel + "/data"]: v, ["blocks/b" + sel + "/hash"]: H(sel, v, b.prev), "meta/locked": true, "meta/attackAt": S.meta.attackAt || Date.now() });
+    store.update({ ["blocks/b" + sel + "/data"]: v, ["blocks/b" + sel + "/hash"]: H(sel, v, b.prev), "meta/locked": true, "meta/attackAt": S.meta.attackAt || Date.now(),
+      ["log/e" + Date.now()]: { k: "edit", i: sel, from: b.data, to: v, h0: b.hash, h1: H(sel, v, b.prev), at: Date.now() } });
   };
   if (br && $("#rh")) $("#rh").onclick = () => {
     const j = sel; working = j; panelKey = ""; renderPanel(n);
@@ -332,7 +465,9 @@ function renderPanel(n) {
       const cur = blk(j), np = prevHashOf(j);
       if (cur && np && !S.meta.result) {
         const nh = H(j, cur.data, np), u = { ["blocks/b" + j + "/prev"]: np, ["blocks/b" + j + "/hash"]: nh };
-        if (j === (S.tip?.n || 0)) u["tip/hash"] = nh; else sel = j + 1;
+        const tail = j === (S.tip?.n || 0);
+        u["log/e" + Date.now()] = { k: "rehash", i: j, p0: cur.prev, p1: np, h0: cur.hash, h1: nh, tail, at: Date.now() };
+        if (tail) u["tip/hash"] = nh; else sel = j + 1;
         await store.update(u);
       }
       host();
@@ -340,18 +475,18 @@ function renderPanel(n) {
   };
 }
 function resetRound() {
-  const u = { "meta/result": null, "meta/locked": false, "meta/attackAt": null }; let prev = GENESIS; const n = S.tip?.n || 0;
+  const u = { "meta/result": null, "meta/locked": false, "meta/attackAt": null, log: null }; let prev = GENESIS; const n = S.tip?.n || 0;
   for (let i = 1; i <= n; i++) { const b = blk(i); if (!b) continue; const h = H(i, b.orig, prev); u["blocks/b" + i + "/data"] = b.orig; u["blocks/b" + i + "/prev"] = prev; u["blocks/b" + i + "/hash"] = h; prev = h; }
   if (n) u["tip/hash"] = prev;
   sel = null; panelKey = ""; store.update(u); toast("ซ่อมโซ่กลับเป็นข้อความเดิมแล้ว");
 }
-function clearRoom() { sel = null; panelKey = ""; store.update({ blocks: null, tip: null, "meta/result": null, "meta/locked": false, "meta/attackAt": null }); toast("ล้างห้องแล้ว นักเรียนเข้าร่วมใหม่ได้"); }
+function clearRoom() { sel = null; panelKey = ""; store.update({ blocks: null, tip: null, log: null, "meta/result": null, "meta/locked": false, "meta/attackAt": null }); toast("ล้างห้องแล้ว นักเรียนเข้าร่วมใหม่ได้"); }
 
 /* ---------- boot ---------- */
 if (!ROOM) landing();
 else {
   app.innerHTML = `<div class="card narrow"><p>กำลังเชื่อมต่อห้อง ${esc(ROOM)}…</p></div>`;
-  try { store = makeStore(ROOM); store.watch(s => { S = s; HOSTKEY ? host() : student(); }); }
+  try { store = makeStore(ROOM); store.watch(s => { S = s; HOSTKEY ? host() : student(); booted = true; }); }
   catch (e) { app.innerHTML = `<div class="card narrow"><h2>เชื่อมต่อ Firebase ไม่ได้</h2><p class="mute">ตรวจค่า FIREBASE_CONFIG ในไฟล์ index.html (ต้องมี databaseURL)</p><p class="mono small">${esc(e.message)}</p></div>`; }
 }
 </script>
