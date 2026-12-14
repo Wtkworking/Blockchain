@@ -83,10 +83,20 @@ button.block{display:block;width:100%;margin-top:10px}
 .banner.local{background:#2b210acc;border:1px dashed var(--warn);font-size:.85rem}
 .banner b.big{font-size:1.4rem;display:block;animation:glitch 3s infinite}
 .banner.ok b.big{color:var(--ok)} .banner.bad b.big{color:var(--bad)}
-.hero{position:relative;width:190px;height:190px;margin:4px auto 14px}
+@keyframes orbit{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+@keyframes tumble{from{transform:rotateX(0) rotateY(0)}to{transform:rotateX(360deg) rotateY(720deg)}}
+.hero{position:relative;width:240px;height:190px;margin:0 auto 10px;perspective:760px}
+.orbit{position:absolute;inset:0;transform-style:preserve-3d;animation:orbit 16s linear infinite}
+.cube{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;transform-style:preserve-3d}
+.c3{position:absolute;inset:0;transform-style:preserve-3d;animation:tumble 9s linear infinite}
+.c3 i{position:absolute;inset:0;border:2px solid var(--accent);background:linear-gradient(135deg,#00e5ff3d,#7c5cff3d);box-shadow:0 0 14px #00e5ff99,inset 0 0 14px #00e5ff55;display:grid;place-items:center;font:700 1.1rem var(--mono);font-style:normal;color:#dffbff;text-shadow:0 0 8px var(--accent)}
+.c3 i::before{content:"#"}
+.c3 i:nth-child(1){transform:translateZ(22px)} .c3 i:nth-child(2){transform:rotateY(180deg) translateZ(22px)}
+.c3 i:nth-child(3){transform:rotateY(90deg) translateZ(22px)} .c3 i:nth-child(4){transform:rotateY(-90deg) translateZ(22px)}
+.c3 i:nth-child(5){transform:rotateX(90deg) translateZ(22px)} .c3 i:nth-child(6){transform:rotateX(-90deg) translateZ(22px)}
+.lk{position:absolute;left:50%;top:50%;width:30px;height:15px;margin:-7.5px 0 0 -15px;border:3.5px solid var(--vio);border-radius:9px;box-shadow:0 0 10px var(--vio),inset 0 0 6px var(--vio)}
+.lk.v{border-color:#b9a8ff}
 .ring{position:absolute;inset:0;color:var(--accent);animation:spin 16s linear infinite;filter:drop-shadow(0 0 8px currentColor)}
-.ring.r2{inset:36px;color:var(--vio);animation:spin 11s linear infinite reverse}
-.core{position:absolute;inset:66px;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:1.7rem;color:#02131a;background:linear-gradient(135deg,var(--accent),var(--vio));clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%);animation:pulse 2.4s ease-in-out infinite}
 .logo{display:inline-block;position:relative;width:1.5em;height:1.5em;vertical-align:-.35em;margin-right:.25em}
 .logo .ring{animation-duration:8s}
 .title{background:linear-gradient(90deg,#fff,var(--accent) 60%,var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase;letter-spacing:.08em}
@@ -135,7 +145,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent);letter-spacin
 .sq.me{outline:2px solid #fff;outline-offset:2px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
 .tl .ev{border-left:2px solid var(--vio);padding:2px 0 2px 12px;margin:0 0 14px 4px}
-.tl .ev.edit{border-color:var(--warn)} .tl .ev.alert{border-color:var(--ok)} .tl .ev.rehash{border-color:var(--bad)}
+.tl .ev.repair{border-color:var(--accent)} .tl .ev.fixed{border-color:var(--ok)} .tl .ev.edit{border-color:var(--warn)} .tl .ev.alert{border-color:var(--ok)} .tl .ev.rehash{border-color:var(--bad)}
 .tl .step{margin-bottom:8px} .tl .step.new{animation:rise .5s ease both}
 .tl .step .n{font-family:var(--mono);color:var(--accent);margin-right:6px}
 .tl del{color:var(--mute)} .tl ins{color:var(--warn);text-decoration:none;font-weight:700}
@@ -176,7 +186,13 @@ function chainRing(n, R) {
                : `<rect x="-11.5" y="-6.5" width="23" height="13" rx="6.5" fill="none" stroke="currentColor" stroke-width="3.2" transform="${t}"/>`; }
   return s + "</svg>";
 }
-const HERO = `<div class="hero"><div class="ring">${chainRing(24, 88)}</div><div class="ring r2">${chainRing(14, 84)}</div><div class="core">#</div></div>`;
+const HERO = (() => {
+  const N = 5, R = 86, face = '<i></i><i></i><i></i><i></i><i></i><i></i>'; let h = "";
+  for (let k = 0; k < N; k++) { const a = k * 360 / N;
+    h += `<div class="cube" style="transform:rotateY(${a}deg) translateZ(${R}px)"><div class="c3" style="animation-delay:${-k * 1.3}s">${face}</div></div>`;
+    for (let j = 1; j <= 3; j++) h += `<div class="lk ${j % 2 ? "" : "v"}" style="transform:rotateY(${a + j * 18}deg) translateZ(${R}px)${j % 2 ? "" : " rotateX(90deg)"}"></div>`; }
+  return `<div class="hero" aria-hidden="true"><div class="orbit">${h}</div></div>`;
+})();
 const LOGO = `<span class="logo"><span class="ring">${chainRing(10, 78)}</span></span>`;
 const VLINK = `<svg viewBox="0 0 20 46" aria-hidden="true"><rect x="4" y="1" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/><rect x="8.6" y="14" width="2.8" height="18" rx="1.4" fill="currentColor"/><rect x="4" y="27" width="12" height="18" rx="6" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`;
 $("#bgchain").innerHTML = chainRing(40, 92); $("#bgchain2").innerHTML = chainRing(32, 92);
@@ -227,13 +243,23 @@ function evSteps(e) {
   if (e.k === "edit") return [
     `🕵️ Hacker แอบแก้ข้อความในบล็อก ${who(e.i)}<div class="data"><del>${esc(e.from)}</del> → <ins>${esc(e.to)}</ins></div>`,
     `Hash คำนวณจากข้อความ เมื่อข้อความเปลี่ยน Hash ของบล็อก #${e.i} จึงเปลี่ยนตาม<br>${hs(e.h0)} → ${hs(e.h1)}`,
+    ...(e.tail ? [`บล็อก #${e.i} เป็นบล็อกสุดท้าย ยังไม่มีบล็อกไหนจด Hash ของมันไว้ <b style="color:var(--warn)">จึงไม่มีลิงก์ให้ขาด</b> โซ่ยังดูปกติ`,
+      `มีแค่ node ที่เก็บสำเนาเดิมไว้เท่านั้นที่รู้ — บล็อกใหม่ล่าสุดจึงปลอดภัยน้อยที่สุด ต้องรอให้มีบล็อกมาต่อท้ายก่อน ยิ่งมากยิ่งแก้ยาก`] : [
     `แต่บล็อก ${who(e.i + 1)} จด Prev Hash ไว้เป็น ${hs(e.h0)} ซึ่งไม่ตรงกับ ${hs(e.h1)} แล้ว<br><b style="color:var(--bad)">💥 โซ่ขาดระหว่าง #${e.i} กับ #${e.i + 1}</b>`,
-    `ทุก node ตรวจพบได้ทันที แค่เทียบรหัส 2 ตัวว่าตรงกันไหม ไม่ต้องอ่านข้อความเลย`];
+    `ทุก node ตรวจพบได้ทันที แค่เทียบรหัส 2 ตัวว่าตรงกันไหม ไม่ต้องอ่านข้อความเลย`])];
   if (e.k === "rehash") return [
     `⛏ Hacker ใช้เวลาคำนวณใหม่ แก้ Prev Hash ของบล็อก ${who(e.i)} ให้ตรงกับบล็อกก่อนหน้า<br>${hs(e.p0)} → ${hs(e.p1)}`,
     `แต่ Prev Hash ก็เป็นส่วนหนึ่งของสูตร Hash ดังนั้น Hash ของบล็อก #${e.i} จึงเปลี่ยนไปด้วย<br>${hs(e.h0)} → ${hs(e.h1)}`,
     e.tail ? `Hacker ไล่แก้มาถึงบล็อกสุดท้าย รหัสกลับมาต่อกันครบ — แต่ node ทุกเครื่องที่เก็บสำเนาเดิมไว้ยังรู้ว่าข้อมูลถูกแก้`
            : `<b style="color:var(--bad)">รอยขาดเลื่อนไปที่บล็อก ${who(e.i + 1)}</b> — Hacker ต้องทำซ้ำแบบนี้อีก ${Math.max(0, n - e.i)} บล็อกจนถึงปลายโซ่`];
+  const lst = a => (a || []).length ? a.slice(0, 10).map(x => "#" + x).join(", ") + (a.length > 10 ? " …" : "") : "";
+  if (e.k === "repair") return [
+    `🔍 <b>ขั้นที่ 1 — ตรวจทั้งโซ่ทีละบล็อก เริ่มจาก #1</b><br>ทุกบล็อกต้องผ่าน 2 ข้อ: (ก) นำข้อความ + Prev Hash มาคำนวณ Hash ใหม่ แล้วต้องได้เท่ากับ Hash ที่บันทึกไว้ (ข) Prev Hash ต้องตรงกับ Hash ของบล็อกก่อนหน้า`,
+    `📋 <b>ขั้นที่ 2 — ผลการตรวจรหัส</b><br>${(e.br || []).length ? `Prev Hash ไม่ตรง (โซ่ขาด) ที่บล็อก <b style="color:var(--bad)">${lst(e.br)}</b>` : `รหัสต่อกันครบทุกบล็อก — Hacker กลบร่องรอยไว้หมดแล้ว <b style="color:var(--warn)">ตรวจจากรหัสอย่างเดียวจึงไม่พอ</b> ต้องทำขั้นถัดไป`}`,
+    `🗳 <b>ขั้นที่ 3 — เทียบกับสำเนาของ node อื่น</b><br>ทั้ง ${e.n} node เก็บสำเนาข้อมูลเดิมไว้ ส่วนโซ่ที่ถูกแก้มีแค่ของ Hacker ชุดเดียว เครือข่ายเชื่อเสียงข้างมาก<br>พบข้อความไม่ตรงกับสำเนาที่บล็อก <b style="color:var(--warn)">${lst(e.t) || "—"}</b>`,
+    `🗑 <b>ขั้นที่ 4 — ปฏิเสธข้อมูลปลอม</b><br>บล็อก #${e.first} ถึง #${e.last} (${e.cnt} บล็อก) มี Hash ที่ไม่ใช่ของเดิม จึงถูกทิ้ง${e.first > 1 ? ` ส่วนบล็อก #1–#${e.first - 1} ไม่ถูกแตะ ใช้ต่อได้เลย` : ""}`,
+    `🔧 <b>ขั้นที่ 5 — กู้ข้อความเดิมแล้วต่อโซ่กลับ</b><br>นำข้อความจากสำเนากลับมา แล้วคำนวณ Hash ใหม่ทีละบล็อกจาก #${e.first} → #${e.last} ต้องทำเรียงลำดับ เพราะ Hash ของแต่ละบล็อกต้องใช้ Hash ของบล็อกก่อนหน้า — ดูกล่องในแผนที่โซ่ค่อย ๆ กลับเป็นสีฟ้า`];
+  if (e.k === "fixed") return [`✅ <b>ขั้นที่ 6 — ตรวจซ้ำทั้งโซ่</b><br>รหัสต่อกันครบทั้ง ${e.n} บล็อก และข้อความตรงกับสำเนาของทุก node โซ่กลับมาสมบูรณ์ เปิดรับบล็อกใหม่ได้`];
   return [`📣 Node ${who(e.i)} แจ้งเครือข่าย: ${e.kind === "data" ? "ข้อความของฉันไม่ตรงกับสำเนาที่เก็บไว้!" : "Prev Hash ของฉันไม่ตรงกับบล็อกก่อนหน้า!"}`];
 }
 function renderLog() {
@@ -332,7 +358,7 @@ function studentNode() {
   view = "node";
   const i = me.idx, b = blk(i), pb = i > 1 ? blk(i - 1) : null, done = !!S.meta.result, n = S.tip?.n || 0;
   if (!b) { app.innerHTML = `<div class="card narrow"><p>กำลังเชื่อมบล็อก…</p></div>`; return; }
-  const learn = MODE() === "learn", show = learn || done, attack = !!S.meta.attackAt;
+  const learn = MODE() === "learn", repairing = !!S.meta.repairing, show = learn || done || repairing, attack = !!S.meta.attackAt;
   const curPrev = prevHashOf(i), myBroken = isBroken(i), myTamper = b.data !== me.data;
   const rows = blocksArr().map((x, k) => { const j = k + 1; if (!x) return "";
     const cls = show ? (isBroken(j) ? "broken" : isTampered(j) ? "tampered" : "") : "";
@@ -340,7 +366,8 @@ function studentNode() {
       <div class="small">${esc(x.data)}</div><div class="small mono mute">prev ${esc(x.prev)} → hash ${esc(x.hash)}</div></div>
       ${done || learn ? "" : `<button class="ghost" data-rep="${j}">รายงาน</button>`}</div>`; }).join("");
   let status = "";
-  if (learn && !done) {
+  if (repairing) status = `<div class="banner info"><div class="me-status">🔧 เครือข่ายกำลังตรวจสอบและซ่อมโซ่</div><span class="small">ดูทีละขั้นด้านล่างว่าต้องตรวจอะไร และต้องทำอะไรก่อนต่อโซ่กลับ</span></div>`;
+  else if (learn && !done) {
     const aKey = i + "|" + curPrev + "|" + b.data, can = alerted !== aKey;
     if (myBroken) status = `<div class="banner bad"><div class="me-status">💥 ลิงก์ของคุณขาด!</div>Prev Hash ที่บล็อกคุณจดไว้ ${hs(b.prev)} ไม่ตรงกับ Hash ของบล็อก #${i - 1} ตอนนี้ ${hs(curPrev)}<br><span class="small">แปลว่ามีคนแก้ข้อมูลในบล็อกก่อนหน้าคุณ</span>
       ${can ? `<button class="block" data-alert="link">📣 แจ้งเตือนเครือข่าย</button>` : `<p class="small" style="margin:8px 0 0">✅ คุณแจ้งเครือข่ายแล้ว</p>`}</div>`;
@@ -418,10 +445,9 @@ function host() {
   const arr = blocksArr(), n = arr.length;
   const broken = [], tampered = [];
   for (let i = 1; i <= n; i++) { if (isBroken(i)) broken.push(i); if (isTampered(i)) tampered.push(i); }
-  if (!S.meta.result && tampered.length && !broken.length && !working)
-    store.tx("meta/result", cur => cur ? undefined : { type: "hacker", at: Date.now() });
   $("#res").innerHTML = resultBanner();
-  $("#mode").textContent = MODE() === "learn" ? "🎓 โหมดเรียนรู้ (นักเรียนเห็นทุกขั้น)" : "🎯 โหมดแข่งจับ Hacker (ซ่อน)";
+  $("#reset").textContent = S.meta.repairing ? "⏩ ข้ามไปซ่อมทันที" : "🔧 ตรวจสอบและซ่อมโซ่";
+  $("#mode").textContent = MODE() === "learn" ? "🎓 ตอนนี้: โหมดเรียนรู้ · กดเพื่อสลับ" : "🎯 ตอนนี้: โหมดแข่งจับ Hacker · กดเพื่อสลับ";
   const lg = renderLog(); $("#tlbox").innerHTML = lg ? `<hr style="margin:16px 0"><h2>เกิดอะไรขึ้นบ้าง</h2>${lg}` : "";
   $("#lock").textContent = S.meta.locked ? "🔓 เปิดรับบล็อกใหม่" : "🔒 ปิดรับบล็อกใหม่";
   $("#stat").innerHTML = `<div><b>${n}</b><span class="mute small">node</span></div><div><b style="color:${broken.length ? "var(--bad)" : "var(--ok)"}">${broken.length ? "ขาด" : "ปกติ"}</b><span class="mute small">สถานะโซ่</span></div><div><b>${tampered.length}</b><span class="mute small">บล็อกถูกแก้</span></div>`;
@@ -434,28 +460,32 @@ function host() {
   renderPanel(n);
 }
 function renderPanel(n) {
-  const b = sel ? blk(sel) : null, done = !!S.meta.result;
-  const key = [sel, b?.data, b?.prev, b?.hash, sel && isBroken(sel), done, working, n === sel].join("|");
+  const b = sel ? blk(sel) : null, done = !!S.meta.result || !!S.meta.repairing;
+  const key = [sel, b?.data, b?.prev, b?.hash, sel && isBroken(sel), done, working, n === sel, MODE()].join("|");
   if (key === panelKey) return; panelKey = key;
   const p = $("#panel");
   if (!b) { p.innerHTML = `<h2>🕵️ แผง Hacker</h2><p class="mute">เลือกบล็อกจากโซ่ด้านซ้ายเพื่อแก้ข้อความ</p>`; return; }
-  const br = isBroken(sel), tail = sel === n;
+  const br = isBroken(sel), tail = sel === n, tailBlocked = tail && MODE() === "hunt";
   p.innerHTML = `<h2>🕵️ เจาะบล็อก #${sel} — ${esc(b.name)}</h2>
     <div class="kv"><span class="mute small">Prev Hash</span><span class="hash">${esc(b.prev)}</span></div>
     <div class="kv"><span class="mute small">Hash</span><span class="hash">${esc(b.hash)}</span></div>
     ${b.data !== b.orig ? `<p class="small mute" style="margin-top:8px">ข้อความเดิม: ${esc(b.orig)}</p>` : ""}
     <label>แก้ข้อความ (Data)</label><textarea id="hk" maxlength="60" ${done || working ? "disabled" : ""}></textarea>
     <p class="small mute" style="margin:6px 0 0">Hash ใหม่จะเป็น <span class="hash" id="hk-h"></span></p>
-    <button class="danger block" id="hk-go" ${done || working || tail ? "disabled" : ""}>✏️ แก้ข้อความในบล็อกนี้</button>
-    ${tail ? `<p class="small mute" style="margin-top:6px">บล็อกสุดท้ายยังไม่มีใครต่อท้าย จึงยังไม่มีลิงก์ให้ตรวจ — เลือกบล็อกก่อนหน้านี้</p>` : ""}
+    <button class="danger block" id="hk-go" ${done || working || tailBlocked ? "disabled" : ""}>✏️ แก้ข้อความในบล็อกนี้</button>
+    ${tailBlocked ? `<div class="banner local" style="margin:10px 0 0">⚠️ โหมดแข่งจับ Hacker แก้บล็อกสุดท้ายไม่ได้ เพราะยังไม่มีใครต่อท้ายให้ตรวจลิงก์ — เลือกบล็อกก่อนหน้า หรือสลับเป็นโหมดเรียนรู้</div>`
+      : tail ? `<p class="small" style="margin-top:8px;color:var(--warn)">นี่คือบล็อกสุดท้าย แก้ได้ แต่โซ่จะไม่ขาด เพราะยังไม่มีบล็อกไหนจด Hash ของมันไว้ (ใช้สอนว่าทำไมบล็อกใหม่ล่าสุดปลอดภัยน้อยที่สุด) ถ้าจะให้เห็นโซ่ขาด เลือกบล็อกที่มีคนต่อท้ายแล้ว</p>` : ""}
     ${br ? `<hr style="border-color:var(--line);margin:14px 0"><p class="small">Prev Hash ของบล็อกนี้ไม่ตรงกับบล็อก #${sel - 1} แล้ว ถ้าจะกลบร่องรอยต้องคำนวณ Hash ใหม่ (ใช้เวลา ${REHASH_SECONDS} วิ) แล้วรอยขาดจะเลื่อนไปบล็อกถัดไป</p>
       <button class="warn block" id="rh" ${done || working ? "disabled" : ""}>⛏ คำนวณ Hash ใหม่กลบร่องรอย</button><div class="bar"><i id="rh-bar"></i></div>` : ""}`;
   const ta = $("#hk"); ta.value = b.data;
   const upd = () => $("#hk-h").textContent = H(sel, ta.value.trim(), b.prev); upd(); ta.oninput = upd;
   $("#hk-go").onclick = () => {
     const v = ta.value.trim(); if (!v || v === b.data) return toast("พิมพ์ข้อความใหม่ที่ต่างจากเดิมก่อน");
-    store.update({ ["blocks/b" + sel + "/data"]: v, ["blocks/b" + sel + "/hash"]: H(sel, v, b.prev), "meta/locked": true, "meta/attackAt": S.meta.attackAt || Date.now(),
-      ["log/e" + Date.now()]: { k: "edit", i: sel, from: b.data, to: v, h0: b.hash, h1: H(sel, v, b.prev), at: Date.now() } });
+    const ev = { k: "edit", i: sel, tail, from: b.data, to: v, h0: b.hash, h1: H(sel, v, b.prev), at: Date.now() };
+    const u = { ["blocks/b" + sel + "/data"]: v, ["blocks/b" + sel + "/hash"]: H(sel, v, b.prev), "meta/locked": true, "meta/attackAt": S.meta.attackAt || Date.now() };
+    if (S.meta.attackAt) u["log/e" + Date.now()] = ev; else u.log = { ["e" + Date.now()]: ev };   // รอบใหม่: ล้างไทม์ไลน์เก่า
+    if (tail) u["tip/hash"] = H(sel, v, b.prev);
+    store.update(u); toast("แก้ข้อความในบล็อก #" + sel + " แล้ว");
   };
   if (br && $("#rh")) $("#rh").onclick = () => {
     const j = sel; working = j; panelKey = ""; renderPanel(n);
@@ -469,18 +499,45 @@ function renderPanel(n) {
         u["log/e" + Date.now()] = { k: "rehash", i: j, p0: cur.prev, p1: np, h0: cur.hash, h1: nh, tail, at: Date.now() };
         if (tail) u["tip/hash"] = nh; else sel = j + 1;
         await store.update(u);
+        let anyBroken = false; for (let x = 1; x <= (S.tip?.n || 0); x++) if (isBroken(x)) anyBroken = true;
+        if (tail && !anyBroken) await store.tx("meta/result", c => c ? undefined : { type: "hacker", at: Date.now() });
       }
       host();
     }, REHASH_SECONDS * 1000);
   };
 }
-function resetRound() {
-  const u = { "meta/result": null, "meta/locked": false, "meta/attackAt": null, log: null }; let prev = GENESIS; const n = S.tip?.n || 0;
-  for (let i = 1; i <= n; i++) { const b = blk(i); if (!b) continue; const h = H(i, b.orig, prev); u["blocks/b" + i + "/data"] = b.orig; u["blocks/b" + i + "/prev"] = prev; u["blocks/b" + i + "/hash"] = h; prev = h; }
-  if (n) u["tip/hash"] = prev;
-  sel = null; panelKey = ""; store.update(u); toast("ซ่อมโซ่กลับเป็นข้อความเดิมแล้ว");
+let repairT = null;
+function pristine() { const out = []; let prev = GENESIS; const n = S.tip?.n || 0;
+  for (let i = 1; i <= n; i++) { const b = blk(i); if (!b) { out.push(null); continue; } const h = H(i, b.orig, prev); out.push({ i, data: b.orig, prev, hash: h }); prev = h; } return out; }
+function finishRepair(logFixed) {
+  clearTimeout(repairT); repairT = null;
+  const u = { "meta/result": null, "meta/locked": false, "meta/attackAt": null, "meta/repairing": null }, P = pristine(), n = P.length;
+  for (const x of P) if (x) { u["blocks/b" + x.i + "/data"] = x.data; u["blocks/b" + x.i + "/prev"] = x.prev; u["blocks/b" + x.i + "/hash"] = x.hash; }
+  if (n && P[n - 1]) u["tip/hash"] = P[n - 1].hash;
+  if (logFixed) u["log/e" + Date.now()] = { k: "fixed", n, at: Date.now() }; else u.log = null;
+  sel = null; panelKey = ""; return store.update(u);
 }
-function clearRoom() { sel = null; panelKey = ""; store.update({ blocks: null, tip: null, log: null, "meta/result": null, "meta/locked": false, "meta/attackAt": null }); toast("ล้างห้องแล้ว นักเรียนเข้าร่วมใหม่ได้"); }
+function resetRound() {
+  if (S.meta.repairing) { finishRepair(true); return toast("ซ่อมโซ่เสร็จแล้ว"); }
+  const P = pristine(), n = P.length, bad = [], t = [], br = [];
+  for (let i = 1; i <= n; i++) { const b = blk(i), x = P[i - 1]; if (!b || !x) continue;
+    if (b.hash !== x.hash || b.prev !== x.prev || b.data !== x.data) bad.push(i); if (isTampered(i)) t.push(i); if (isBroken(i)) br.push(i); }
+  if (!bad.length) { finishRepair(false); return toast("โซ่ปกติอยู่แล้ว — เริ่มรอบใหม่"); }
+  const first = bad[0], last = bad.at(-1);
+  sel = null; panelKey = "";
+  store.update({ "meta/repairing": true, "meta/locked": true, ["log/e" + Date.now()]: { k: "repair", t, br, first, last, cnt: last - first + 1, n, at: Date.now() } });
+  toast("กำลังจำลองการตรวจสอบและซ่อมโซ่ให้นักเรียนดู…");
+  let i = first; const gap = Math.max(150, Math.min(700, 12000 / (last - first + 1)));
+  const tick = () => {
+    if (!S.meta.repairing) return;                       // ถูกข้าม/ล้างห้องไปแล้ว
+    if (i > last) return void finishRepair(true);
+    const x = P[i - 1];
+    if (x) { const u = { ["blocks/b" + i + "/data"]: x.data, ["blocks/b" + i + "/prev"]: x.prev, ["blocks/b" + i + "/hash"]: x.hash }; if (i === n) u["tip/hash"] = x.hash; store.update(u); }
+    i++; repairT = setTimeout(tick, gap);
+  };
+  repairT = setTimeout(tick, 5 * STEP_MS + 800);         // รอให้คำอธิบาย 5 ขั้นขึ้นครบก่อนเริ่มต่อโซ่
+}
+function clearRoom() { sel = null; panelKey = ""; clearTimeout(repairT); store.update({ blocks: null, tip: null, log: null, "meta/repairing": null, "meta/result": null, "meta/locked": false, "meta/attackAt": null }); toast("ล้างห้องแล้ว นักเรียนเข้าร่วมใหม่ได้"); }
 
 /* ---------- boot ---------- */
 if (!ROOM) landing();
